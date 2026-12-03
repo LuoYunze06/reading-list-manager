@@ -25,3 +25,30 @@ not satisfy the requirement.
 - Verification: `./gradlew clean build` on the branch head — configuration succeeds,
   detekt runs with no findings, no tests yet (they arrive in stages 2–4).
 - Pull request: `Establish reproducible build baseline` (stage 1).
+
+## Stage 2 — domain model
+
+- Decision: `Book` is immutable, and it is only reachable through `Book.create`, which
+  validates and returns an `Outcome`. Reason: the command layer has to turn every refusal
+  into a message and an exit code, so errors are values rather than exceptions escaping to
+  the console.
+- Decision: identity (`BookId`) is separate from the ISBN. Reason: an ISBN can be corrected
+  without losing the entry's position in the list or, from stage 3, its notes.
+- Decision: two indexes live in `BookIndexes` — a tag inverted index (a map of sets) and a
+  rating-ordered index (a `TreeMap` of `TreeSet`). Reason: `list --tag` and `stats` would
+  otherwise scan every book; both are covered by tests now and used by commands in stage 3.
+- Decision: `update` removes the old entry from both indexes and adds the new one instead
+  of diffing the changed fields. Reason: a partial update is how two indexes drift apart,
+  and re-inserting costs nothing at this size.
+- Decision: `FINISHED` and `ABANDONED` are terminal. Reason: `stats` reports what was read;
+  a finished book that could return to `TO_READ` would make that count depend on the last edit.
+- Decision: the coverage gate starts at 80% and rises to 85% in stage 4. Reason: the command
+  layer arrives in stage 3 and pulls line coverage down before it is tested, so a gate fixed
+  at the final number now would fail for the wrong reason.
+- Verification: `./gradlew clean build` — 28 tests, no failures, line coverage 87.5%
+  (branch 77.2%), detekt reports nothing, `jacocoTestCoverageVerification` passes at 0.80.
+- Note: the working copy moved from a path containing Chinese characters to
+  `C:\Users\admin\reading-list-manager`. Reason: the test worker could not load compiled
+  test classes from the original path (a `ClassNotFoundException` for every class); the same
+  tree builds and tests cleanly under an ASCII path.
+- Pull request: `Add domain model with tag and rating indexes` (stage 2).

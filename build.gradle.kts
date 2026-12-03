@@ -38,6 +38,25 @@ tasks.jacocoTestReport {
     }
 }
 
+// A report on its own is documentation; this turns the number into a gate that fails
+// `check`. Raised from 0.80 to 0.85 in the analysis stage, once the command layer exists.
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
+}
+
 detekt {
     config.setFrom(files("config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
