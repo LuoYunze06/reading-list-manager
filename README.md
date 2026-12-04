@@ -8,7 +8,7 @@ repository, build reproducibility, tests, static analysis and a history that a r
 can follow. The domain is deliberately small so that the tooling, not the feature list,
 carries the evidence.
 
-**Status: stage 1 of 5 — build baseline.** The application itself lands in stages 2–5;
+**Status: stage 3 of 5 — command line and persistence.** The test suite and the CI workflow arrive in stages 4–5;
 this page is extended at every stage, so it always describes the state of `main`.
 
 ## Build and run
@@ -25,6 +25,25 @@ resolver provisions JDK 17 where it is absent.
 The wrapper is committed (`gradlew`, `gradlew.bat`, `gradle/wrapper/`), so a clean clone
 builds with no local Gradle. All dependency versions are pinned in `build.gradle.kts`; no
 dynamic or `+` versions are used anywhere.
+
+## Architecture
+
+The code is split into three layers, and each one only talks to the layer below it:
+
+- `domain` — `Book`, `ReadingStatus`, `ReadingList`, `BookIndexes`. Immutable values,
+  no file or console access; refusals come back as `DomainError` values.
+- `cli` — argument parsing, the seven commands, and the mapping from an outcome to a line
+  of output and an `ExitCode`.
+- `persistence` — the JSON file, the wire model and its `schemaVersion`.
+
+Persistence guarantee: a save writes a temporary file and renames it over the target with
+`ATOMIC_MOVE`, so an interrupted save leaves either the old file or the new one, never a
+truncated one. Where the file system cannot rename atomically (some network shares and
+container mounts) the code falls back to a plain replace, and the "never truncated"
+guarantee does not hold there: the file is still written completely, but a crash during
+the replace can leave it half written. A file that fails to parse is moved to
+`books.json.corrupt-<millis>` rather than overwritten, because a corrupt file is still the
+user's data.
 
 ## Repository layout
 
