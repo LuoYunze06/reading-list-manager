@@ -8,7 +8,7 @@ repository, build reproducibility, tests, static analysis and a history that a r
 can follow. The domain is deliberately small so that the tooling, not the feature list,
 carries the evidence.
 
-**Status: stage 3 of 5 — command line and persistence.** The test suite and the CI workflow arrive in stages 4–5;
+**Status: stage 4 of 5 — tests, coverage gate and analysis.** The report and the 1.0 release follow in stage 5;
 this page is extended at every stage, so it always describes the state of `main`.
 
 ## Build and run
@@ -54,6 +54,8 @@ user's data.
 | `config/detekt/detekt.yml` | Static-analysis configuration; `maxIssues: 0` |
 | `BRANCHING_MODEL.md` | Branching model, pull-request rules, merge policy |
 | `PROJECT_RECORD.md` | Stage-by-stage record of decisions and their reasons |
+| `.github/workflows/build.yml` | CI matrix: build, analysis, tests and gate on Linux, Windows and macOS |
+| `src/main/kotlin/.../tools/Benchmark.kt` | The measurement harness behind the performance table |
 
 ## Use of AI assistance
 
@@ -65,10 +67,59 @@ any part of it in the demonstration. This declaration follows the disclosure req
 in the module brief; all third-party libraries are cited in the report and pinned in the
 build file.
 
+## Tests and analysis
+
+| Suite | What it covers |
+|---|---|
+| `BookTest` | ISBN-10 and ISBN-13 check digits, rating bounds, tag normalisation, immutable updates |
+| `ReadingStatusTest` | the lifecycle table, including the two terminal states |
+| `ReadingListTest` | insertion order, the duplicate-ISBN rule in `add` and in `update`, re-indexing after an update |
+| `BookIndexesTest` | the tag inverted index and the rating-ordered index, including removal |
+| `ArgParserTest` | `--name value` vs `--name=value`, missing values, duplicates, unknown options |
+| `CliTest` | every subcommand end to end: stdout, stderr, exit code, filters, sorting, a corrupt file |
+| `BookStoreTest` | round trip, missing file, temporary files, quarantine, unknown schema version |
+
+Current numbers, from `./gradlew clean build`: **69 tests, no failures; line coverage 94.4%,
+branch coverage 78.0%**. JaCoCo runs as part of `check` and fails the build below **0.85 line /
+0.70 branch**, so the numbers are enforced, not reported. detekt (`config/detekt/detekt.yml`,
+`maxIssues: 0`) reports nothing; the two rules that were suppressed in earlier stages were
+removed rather than kept, and no `@Suppress` remains in the source.
+
+The remaining uncovered branches are the failure paths in `BookStore` (a directory that
+cannot be written, a move that fails). They are recorded in `PROJECT_RECORD.md` as untested
+and why, instead of being covered by a test that would have to fake a broken file system.
+
+### Performance
+
+`./gradlew benchmark` builds 20,000 books and times the operations this README makes claims
+about. Numbers from the development machine (Windows, JDK 17, after a 200-round warm-up):
+
+| Operation | Time |
+|---|---|
+| insert 20,000 books | 70 ms total (3.5 µs per book) |
+| `list --tag` | 34 µs per call, independent of list length |
+| `search` (linear scan over titles) | 317 µs per call |
+| `stats` (top three) | 1.6 µs per call |
+| save 20,000 books | 116 ms |
+| load 20,000 books | 154 ms |
+
+The `stats` row is the result of a measurement, not a lucky number: the first run showed
+3 ms per call because the rating index was flattened on every query and then cut down to three
+entries. `topRatedIds(limit)` now stops at the limit (see `PROJECT_RECORD.md`, stage 4).
+
+### Continuous integration
+
+`.github/workflows/build.yml` runs `./gradlew build` on **Ubuntu, Windows and macOS** with
+JDK 17 for every push to `main`, every pull request and every `v*` tag. The build is the
+same contract as locally — compile, detekt, tests, coverage gate — so a failure here is a
+failure a clean clone would also see. Test, coverage and detekt reports are uploaded per
+operating system; the distribution zip is uploaded once, from Linux. A second job runs the
+benchmark on Linux and records the numbers in the log.
+
 ## Roadmap
 
 1. Build baseline — wrapper, pinned versions, toolchain, analysis and coverage wiring.
 2. Domain model — books, lifecycle, tags, ratings and the two query structures.
 3. Command-line interface and JSON persistence.
-4. Test suite, coverage gate and static-analysis clean-up.
+4. Test suite, coverage gate, benchmark and GitHub Actions matrix.
 5. Documentation, CI workflow and the `v1.0` release.

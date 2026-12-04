@@ -25,9 +25,11 @@ class CliTest {
 
     private fun error(): String = err.toString("UTF-8")
 
-    private fun addBook(title: String = "Clean Code"): String {
-        run("add", "--isbn", "9780306406157", "--title", title, "--author", "Robert Martin")
-        val line = output().lineSequence().first { it.startsWith("added ") }
+    private fun addBook(title: String = "Clean Code", isbn: String = "9780306406157", rating: String? = null): String {
+        val options = mutableListOf("add", "--isbn", isbn, "--title", title, "--author", "Robert Martin")
+        if (rating != null) options += listOf("--rating", rating)
+        run(*options.toTypedArray())
+        val line = output().lineSequence().last { it.startsWith("added ") }
         return line.removePrefix("added ").trim().substringBefore(" ")
     }
 
@@ -133,5 +135,133 @@ class CliTest {
         addBook()
         assertTrue(Files.exists(directory.resolve("books.json")))
         assertEquals(1, BookStore(directory.resolve("books.json")).load().size)
+    }
+    @Test
+    fun `lists only the books that are being read`() {
+        val first = addBook("Clean Code")
+        addBook("Refactoring")
+        run("update", "--id", first, "--status", "reading")
+        val mark = output().length
+        run("list", "--status", "READING")
+        val printed = output().substring(mark).lines()
+            .filter { it.contains("Clean Code") || it.contains("Refactoring") }
+        assertEquals(1, printed.count { it.contains("Clean Code") })
+        assertTrue(printed.none { it.contains("Refactoring") })
+    }
+
+    @Test
+    fun `lists only the books that carry a tag`() {
+        val tagged = addBook("Clean Code")
+        addBook("Refactoring")
+        run("update", "--id", tagged, "--tags", "kotlin, design")
+        val mark = output().length
+        run("list", "--tag", "kotlin")
+        val lines = output().substring(mark).lines()
+            .filter { it.contains("Clean Code") || it.contains("Refactoring") }
+        assertEquals(1, lines.size)
+        assertTrue(lines.single().contains("[design,kotlin]"))
+    }
+
+    @Test
+    fun `prints an empty answer for a tag nobody used`() {
+        addBook()
+        assertEquals(ExitCode.OK, run("list", "--tag", "absent"))
+        assertTrue(output().endsWith("no books" + System.lineSeparator()))
+    }
+
+    @Test
+    fun `sorts the list by rating`() {
+        addBook("Alpha", isbn = "9780132350884", rating = "2")
+        addBook("Beta", isbn = "9780201633610", rating = "5")
+        addBook("Gamma", isbn = "9780306406157", rating = "3")
+        run("list", "--sort", "rating")
+        val titles = output().lines().mapNotNull { line ->
+            listOf("Alpha", "Beta", "Gamma").firstOrNull { line.endsWith("$it - Robert Martin") }
+        }
+        assertEquals(listOf("Beta", "Gamma", "Alpha"), titles)
+    }
+
+    @Test
+    fun `reports the average rating in the statistics`() {
+        addBook("Alpha", isbn = "9780132350884", rating = "2")
+        addBook("Beta", isbn = "9780201633610", rating = "4")
+        assertEquals(ExitCode.OK, run("stats"))
+        assertTrue(output().contains("rated: 2  average: 3.00"))
+        assertTrue(output().contains("top: "))
+    }
+
+    @Test
+    fun `rejects a rating that is not a number`() {
+        assertEquals(
+            ExitCode.USER,
+            run(
+                "add", "--isbn", "9780306406157", "--title", "Clean Code",
+                "--author", "Robert Martin", "--rating", "five"
+            )
+        )
+        assertTrue(error().contains("--rating expects a number"))
+    }
+
+    @Test
+    fun `rejects an option left without a value`() {
+        assertEquals(ExitCode.USER, run("list", "--status"))
+        assertTrue(error().contains("--status needs a value"))
+    }
+
+    @Test
+    fun `reports an unknown command`() {
+        assertEquals(ExitCode.USER, run("delete", "--id", "whatever"))
+        assertTrue(error().contains("unknown command"))
+    }
+
+    @Test
+    fun `finds nothing when the search text matches no book`() {
+        addBook()
+        assertEquals(ExitCode.OK, run("search", "--text", "zzz"))
+        assertTrue(output().endsWith("no books" + System.lineSeparator()))
+    }
+
+    @Test
+    fun `shows the tags of a book`() {
+        val id = addBook()
+        run("update", "--id", id, "--tags", "kotlin,design")
+        run("show", "--id", id)
+        assertTrue(output().contains("tags: design, kotlin"))
+    }
+
+    @Test
+    fun `refuses an update that would duplicate an ISBN`() {
+        addBook("Alpha", isbn = "9780132350884")
+        val second = addBook("Beta", isbn = "9780201633610")
+        assertEquals(ExitCode.USER, run("update", "--id", second, "--isbn", "9780132350884"))
+        assertTrue(error().contains("already in the list"))
+    }
+
+    @Test
+    fun `reports a stored status the program does not know`() {
+        Files.writeString(
+            directory.resolve("books.json"),
+            """
+            {"schemaVersion":1,"books":[
+              {"id":"7fd","isbn":"9780306406157","title":"Clean Code",
+               "author":"Robert Martin","status":"SHELVED"}]}
+            """.trimIndent()
+        )
+        assertEquals(ExitCode.IO, run("list"))
+        assertTrue(error().contains("unknown status"))
+    }
+
+    @Test
+    fun `reports a stored book that no longer validates`() {
+        Files.writeString(
+            directory.resolve("books.json"),
+            """
+            {"schemaVersion":1,"books":[
+              {"id":"7fd","isbn":"12345","title":"Clean Code",
+               "author":"Robert Martin","status":"TO_READ"}]}
+            """.trimIndent()
+        )
+        assertEquals(ExitCode.IO, run("list"))
+        assertTrue(error().contains("does not pass validation"))
     }
 }

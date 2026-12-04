@@ -70,7 +70,7 @@ class ReadingList(initial: Collection<Book> = emptyList()) {
 
     fun byTag(tag: String): List<Book> = booksFor(indexes.idsForTag(tag))
 
-    fun topRated(limit: Int): List<Book> = booksFor(indexes.idsByRatingDescending()).take(limit)
+    fun topRated(limit: Int): List<Book> = booksFor(indexes.topRatedIds(limit))
 
     val size: Int get() = byId.size
 

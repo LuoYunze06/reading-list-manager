@@ -35,13 +35,13 @@ class BookIndexesTest {
         val high = book("9780131103627", 5)
         indexes.add(low)
         indexes.add(high)
-        assertEquals(listOf(high.id, low.id), indexes.idsByRatingDescending())
+        assertEquals(listOf(high.id, low.id), indexes.topRatedIds(Int.MAX_VALUE))
     }
 
     @Test
     fun `ignores unrated books in the rating index`() {
         val indexes = BookIndexes()
         indexes.add(book("9780306406157", null))
-        assertTrue(indexes.idsByRatingDescending().isEmpty())
+        assertTrue(indexes.topRatedIds(Int.MAX_VALUE).isEmpty())
     }
 }
