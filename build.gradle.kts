@@ -5,8 +5,14 @@
 
 plugins {
     kotlin("jvm") version "1.9.24"
+    kotlin("plugin.serialization") version "1.9.24"
+    application
     jacoco
     id("io.gitlab.arturbosch.detekt") version "1.23.6"
+}
+
+application {
+    mainClass.set("io.github.luoyunze.readinglist.MainKt")
 }
 
 group = "io.github.luoyunze"
@@ -20,6 +26,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -52,3 +52,33 @@ not satisfy the requirement.
   test classes from the original path (a `ClassNotFoundException` for every class); the same
   tree builds and tests cleanly under an ASCII path.
 - Pull request: `Add domain model with tag and rating indexes` (stage 2).
+
+## Stage 3 — command line and persistence
+
+- Decision: argument parsing is hand-written (`ArgParser`) rather than a library. Reason:
+  the brief asks for argument parsing, input validation and explicit error handling to be
+  demonstrated; a framework would hide the validation behind a dependency. The parser splits
+  `--name value` and `--name=value`, rejects an empty name, a duplicate option and an option
+  that a command does not declare.
+- Decision: every command returns an `ExitCode` (`OK`, `USER`, `IO`) instead of calling
+  `exitProcess` directly. Reason: a returned code is testable — the CLI tests drive the same
+  entry point the user does and assert on stdout, stderr and the code.
+- Decision: domain refusals travel as `DomainError` values and are converted to a message
+  plus `USER` only at the boundary (`DomainException`). Reason: the domain layer must not know
+  about exit codes, and an uncaught exception must never be the way a rule is reported.
+- Decision: storage keeps a separate wire model (`StoredBook`, `StoredList` with
+  `schemaVersion = 1`) and rebuilds `Book` through `Book.create`. Reason: a hand-edited or
+  older file has to pass the same validation as `add`, and the version field is what makes a
+  later change to the file format detectable instead of silently misinterpreted.
+- Decision: saves write a temporary file and rename it over the target, and a file that fails
+  to parse is moved to `books.json.corrupt-<millis>` before the command reports `IO`. Reason:
+  an interrupted save must not truncate the list, and a corrupt file must not be overwritten
+  by the next save.
+- Decision: `ReadingList.update` rejects an ISBN that already belongs to another entry, and
+  re-inserts the updated book into both indexes. Reason: the duplicate check in `add` alone
+  would let `update --isbn` create the same duplicate one command later.
+- Verification: `./gradlew clean build` — 56 tests, no failures, line coverage 93.1%
+  (branch 69.2%), detekt reports nothing, `jacocoTestCoverageVerification` passes at 0.80.
+- Note: the coverage gate stays at 0.80 in this stage; the command layer is new and only
+  partly covered by unit tests, and it rises to 0.85 in stage 4 once the CLI paths are covered.
+- Pull request: `Add command line interface and JSON persistence` (stage 3).

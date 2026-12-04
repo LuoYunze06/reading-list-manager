@@ -37,11 +37,22 @@ class ReadingList(initial: Collection<Book> = emptyList()) {
     /**
      * Applies [transform] and re-indexes. Both the old and the new value are removed and
      * added rather than diffed: rating and tags may both change, and a partial update is
-     * how the two indexes drift apart.
+     * how the two indexes drift apart. The ISBN is checked here as well as in [add],
+     * because `update` is the second way into the map (raised in the review of #2).
      */
     fun update(id: BookId, transform: (Book) -> Book): Outcome<Book> {
         val current = byId[id] ?: return Outcome.Failure(DomainError.BookNotFound(id))
         val updated = transform(current)
+        val holder = idByIsbn[updated.isbn]
+        return if (holder != null && holder != id) {
+            Outcome.Failure(DomainError.DuplicateBook(updated.isbn))
+        } else {
+            reindex(id, current, updated)
+            Outcome.Success(updated)
+        }
+    }
+
+    private fun reindex(id: BookId, current: Book, updated: Book) {
         indexes.remove(current)
         if (updated.isbn != current.isbn) {
             idByIsbn.remove(current.isbn)
@@ -49,7 +60,6 @@ class ReadingList(initial: Collection<Book> = emptyList()) {
         }
         byId[id] = updated
         indexes.add(updated)
-        return Outcome.Success(updated)
     }
 
     fun find(id: BookId): Book? = byId[id]
@@ -62,7 +72,7 @@ class ReadingList(initial: Collection<Book> = emptyList()) {
 
     fun topRated(limit: Int): List<Book> = booksFor(indexes.idsByRatingDescending()).take(limit)
 
-    fun size(): Int = byId.size
+    val size: Int get() = byId.size
 
     private fun booksFor(ids: Collection<BookId>): List<Book> = ids.mapNotNull { byId[it] }
 }

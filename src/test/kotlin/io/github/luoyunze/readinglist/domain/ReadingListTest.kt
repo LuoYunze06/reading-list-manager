@@ -35,7 +35,7 @@ class ReadingListTest {
         list.add(book())
         val error = list.add(book()).errorOrNull()
         assertIs<DomainError.DuplicateBook>(error)
-        assertEquals(1, list.size())
+        assertEquals(1, list.size)
     }
 
     @Test
@@ -74,12 +74,23 @@ class ReadingListTest {
     }
 
     @Test
+    fun `refuses an update that duplicates another ISBN`() {
+        val list = ReadingList()
+        val first = book(isbn = isbn13)
+        list.add(first)
+        list.add(book(isbn = otherIsbn13))
+        val error = list.update(first.id) { it.copy(isbn = otherIsbn13) }.errorOrNull()
+        assertIs<DomainError.DuplicateBook>(error)
+        assertEquals(first.isbn, list.find(first.id)?.isbn)
+    }
+
+    @Test
     fun `re-inserting the same instance is idempotent`() {
         val list = ReadingList()
         val added = book(isbn = isbn10)
         list.add(added)
         assertNotNull(list.add(added).getOrNull())
-        assertEquals(1, list.size())
+        assertEquals(1, list.size)
         assertNull(list.add(added).errorOrNull())
     }
 }
