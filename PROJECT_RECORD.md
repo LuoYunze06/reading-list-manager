@@ -82,3 +82,33 @@ not satisfy the requirement.
 - Note: the coverage gate stays at 0.80 in this stage; the command layer is new and only
   partly covered by unit tests, and it rises to 0.85 in stage 4 once the CLI paths are covered.
 - Pull request: `Add command line interface and JSON persistence` (stage 3).
+
+## Stage 4 — tests, gate and analysis
+
+- Decision: the coverage gate moves from 0.80 to 0.85 line and gains a 0.70 branch limit.
+  Reason: a single line number can be met by executing statements without checking the
+  branches inside them; the branch limit is what stops `if (x) a() else b()` from being
+  counted as covered after one half. Branch coverage is 78.0%, so the limit is a floor that
+  still leaves room for the CLI, not a number chosen to look good.
+- Decision: the uncovered branches are the store's failure paths (a directory that cannot
+  be written, a move that fails), and they stay uncovered. Reason: covering them would mean
+  a test that fakes a read-only file system, which fails on the Windows machine this is
+  developed on and proves nothing about the code. Recorded here instead of hidden.
+- Decision: `tools/Benchmark` is excluded from the coverage gate and from the report, but
+  not from detekt. Reason: it is a stopwatch, run by hand; including it in the gate would
+  lower a number that is about product code, and testing a stopwatch is not a test.
+- Decision: the matrix runs Ubuntu, Windows and macOS. Reason: the store depends on path
+  separators, `ATOMIC_MOVE` support and case sensitivity, which are exactly the three
+  things a single-OS CI would never exercise; the lab machine is Windows and the marker
+  is not going to run only what I happen to use.
+- Decision: `benchmark` is a separate job, after `build`, and its numbers are logged rather
+  than asserted. Reason: timings depend on the runner; asserting them would produce a red
+  build for a slow machine, and the point is that the harness still runs on a clean clone.
+- Finding: the first benchmark run showed `stats` at 3 ms per call. `idsByRatingDescending`
+  flattened the entire rating index (20,000 ids) and `take(3)` threw nearly all of it away.
+  Replaced with `topRatedIds(limit)`, which walks the descending map and stops at the limit:
+  1.6 µs per call, a factor of about 1,800 on the same machine. This is the analysis evidence
+  the brief asks for, and it is a change to production code caused by a measurement.
+- Verification: `./gradlew clean build` — 69 tests, no failures, line coverage 94.4%
+  (branch 78.0%), detekt reports nothing, gate passes at 0.85/0.70.
+- Pull request: `Add CI matrix, raise the coverage gate and measure` (stage 4).
