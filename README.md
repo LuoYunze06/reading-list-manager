@@ -45,6 +45,20 @@ the replace can leave it half written. A file that fails to parse is moved to
 `books.json.corrupt-<millis>` rather than overwritten, because a corrupt file is still the
 user's data.
 
+## Report
+
+The written report for the assignment is `docs/REPORT.md`, exported to PDF for submission; the
+architecture figure it embeds is `docs/architecture.svg`. The report repeats the numbers on
+this page rather than citing them loosely, so if the two ever disagree, the build is the
+authority and the report is wrong.
+
+The export is a script rather than a manual step, so the PDF can be regenerated instead of
+edited by hand:
+
+```bash
+python docs/build_report.py --out report.pdf
+```
+
 ## Repository layout
 
 | Path | Purpose |
@@ -54,6 +68,7 @@ user's data.
 | `config/detekt/detekt.yml` | Static-analysis configuration; `maxIssues: 0` |
 | `BRANCHING_MODEL.md` | Branching model, pull-request rules, merge policy |
 | `PROJECT_RECORD.md` | Stage-by-stage record of decisions and their reasons |
+| `docs/REPORT.md`, `docs/architecture.svg` | The written report and its architecture figure |
 | `.github/workflows/build.yml` | CI matrix: build, analysis, tests and gate on Linux, Windows and macOS |
 | `src/main/kotlin/.../tools/Benchmark.kt` | The measurement harness behind the performance table |
 
@@ -77,9 +92,9 @@ build file.
 | `BookIndexesTest` | the tag inverted index and the rating-ordered index, including removal |
 | `ArgParserTest` | `--name value` vs `--name=value`, missing values, duplicates, unknown options |
 | `CliTest` | every subcommand end to end: stdout, stderr, exit code, filters, sorting, a corrupt file |
-| `BookStoreTest` | round trip, missing file, temporary files, quarantine, unknown schema version |
+| `BookStoreTest` | round trip, missing file, temporary files, quarantine, unknown schema version, an unreadable file |
 
-Current numbers, from `./gradlew clean build`: **69 tests, no failures; line coverage 94.4%,
+Current numbers, from `./gradlew clean build`: **70 tests, no failures (one POSIX-only, skipped on Windows); line coverage 94.4%,
 branch coverage 78.0%**. JaCoCo runs as part of `check` and fails the build below **0.85 line /
 0.70 branch**, so the numbers are enforced, not reported. detekt (`config/detekt/detekt.yml`,
 `maxIssues: 0`) reports nothing; the two rules that were suppressed in earlier stages were

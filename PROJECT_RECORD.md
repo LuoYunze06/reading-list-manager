@@ -109,6 +109,42 @@ not satisfy the requirement.
   Replaced with `topRatedIds(limit)`, which walks the descending map and stops at the limit:
   1.6 µs per call, a factor of about 1,800 on the same machine. This is the analysis evidence
   the brief asks for, and it is a change to production code caused by a measurement.
+- Answer to the review on #4 (why 0.85 and not 0.90): 0.90 would also pass today, so the
+  number does not catch anything by itself. 0.85 was kept as a floor with headroom for the
+  store's untested failure paths, and the branch limit at 0.70 is the part that would have
+  failed earlier work — it is the limit that has to hold, the line number is a backstop. The
+  same reasoning is stated in `docs/REPORT.md` §7 rather than left in a build file.
 - Verification: `./gradlew clean build` — 69 tests, no failures, line coverage 94.4%
   (branch 78.0%), detekt reports nothing, gate passes at 0.85/0.70.
 - Pull request: `Add CI matrix, raise the coverage gate and measure` (stage 4).
+
+## Stage 5 — documentation
+
+- Decision: the report lives in the repository as `docs/REPORT.md`, and the PDF is exported
+  from it for submission. Reason: the brief asks for a Markdown source, and a report kept
+  outside the repository cannot be checked against the code it describes; the numbers in §7
+  and §9 are the ones the build produces, not ones typed from memory.
+- Decision: the architecture figure is `docs/architecture.svg`, hand-written and reviewed
+  like code. Reason: a binary screenshot cannot be diffed, and redrawing it when a class
+  moves is cheap; the figure shows the three layers and the four data structures the report
+  argues about.
+- Decision: §7 states what is *not* covered (the store's failure branches) and why, next to
+  the coverage numbers. Reason: a report that lists only the percentage invites the reader to
+  assume the rest is tested; naming the gap is the honest version and it is what the review
+  on #2 and #4 kept asking for.
+- Decision: the AI declaration, the PR table with each review comment and the toolchain
+  reflection are in the report rather than only in this record. Reason: the marker reads the
+  report and the PR discussions, and the two should agree.
+- Decision: the report's §12 records the failures (JDK 25, the Chinese-character path, the
+  reset pushes, the missing executable bit). Reason: a toolchain reflection that only lists
+  successes is not a reflection, and each of these cost real time and would cost it again.
+- Answer to the review on #5 (the store's failure branches are skipped because the fake would
+  be platform-specific): half right, and acted on. A read failure is reproducible without a
+  fake on POSIX (`chmod 000`), so `BookStoreTest` covers it there and skips on Windows; the
+  write, rename and quarantine failures still need a file system that refuses what the code
+  is entitled to do, and fake that is what would be tested. §7 of the report now separates
+  the two cases instead of lumping them together.
+- Verification: `./gradlew clean build` unchanged and green; `docs/REPORT.md` exported to PDF
+  and checked for the tables and the figure; README status moved to stage 5 and links the
+  report.
+- Pull request: `Document the project: report, architecture figure and README` (stage 5).
