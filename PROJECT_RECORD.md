@@ -138,6 +138,12 @@ not satisfy the requirement.
 - Decision: the report's §12 records the failures (JDK 25, the Chinese-character path, the
   reset pushes, the missing executable bit). Reason: a toolchain reflection that only lists
   successes is not a reflection, and each of these cost real time and would cost it again.
+- Answer to the review on #5 (the store's failure branches are skipped because the fake would
+  be platform-specific): half right, and acted on. A read failure is reproducible without a
+  fake on POSIX (`chmod 000`), so `BookStoreTest` covers it there and skips on Windows; the
+  write, rename and quarantine failures still need a file system that refuses what the code
+  is entitled to do, and fake that is what would be tested. §7 of the report now separates
+  the two cases instead of lumping them together.
 - Verification: `./gradlew clean build` unchanged and green; `docs/REPORT.md` exported to PDF
   and checked for the tables and the figure; README status moved to stage 5 and links the
   report.

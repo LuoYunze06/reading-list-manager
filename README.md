@@ -92,9 +92,9 @@ build file.
 | `BookIndexesTest` | the tag inverted index and the rating-ordered index, including removal |
 | `ArgParserTest` | `--name value` vs `--name=value`, missing values, duplicates, unknown options |
 | `CliTest` | every subcommand end to end: stdout, stderr, exit code, filters, sorting, a corrupt file |
-| `BookStoreTest` | round trip, missing file, temporary files, quarantine, unknown schema version |
+| `BookStoreTest` | round trip, missing file, temporary files, quarantine, unknown schema version, an unreadable file |
 
-Current numbers, from `./gradlew clean build`: **69 tests, no failures; line coverage 94.4%,
+Current numbers, from `./gradlew clean build`: **70 tests, no failures (one POSIX-only, skipped on Windows); line coverage 94.4%,
 branch coverage 78.0%**. JaCoCo runs as part of `check` and fails the build below **0.85 line /
 0.70 branch**, so the numbers are enforced, not reported. detekt (`config/detekt/detekt.yml`,
 `maxIssues: 0`) reports nothing; the two rules that were suppressed in earlier stages were

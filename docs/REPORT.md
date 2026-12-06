@@ -123,7 +123,7 @@ recovery; keeping it means the file can be inspected or repaired afterwards.
 
 ## 7. Testing
 
-69 tests, none failing. `./gradlew build` runs them and then the coverage gate.
+70 tests, none failing (one is POSIX-only and skipped on Windows). `./gradlew build` runs them and then the coverage gate.
 
 | Suite | Tests | What it pins down |
 |---|---|---|
@@ -133,7 +133,7 @@ recovery; keeping it means the file can be inspected or repaired afterwards.
 | `BookIndexesTest` | 4 | tag and rating indexes, including removal |
 | `ArgParserTest` | 7 | `--k v` vs `--k=v`, missing value, duplicate option, empty name |
 | `CliTest` | 27 | every subcommand end to end: stdout, stderr, exit code, filters, sorting, corrupt file |
-| `BookStoreTest` | 6 | round trip, missing file, leftover temp files, quarantine, unknown schema |
+| `BookStoreTest` | 7 | round trip, missing file, leftover temp files, quarantine, unknown schema, an unreadable file |
 
 Coverage, from JaCoCo on the same build: **94.4% line, 78.0% branch**. The gate is
 0.85 line / 0.70 branch and it fails `check`, so the numbers are enforced, not reported.
@@ -145,10 +145,13 @@ floor chosen to hold as the store's failure paths stay untested, not a claim abo
 the number that would have caught something is the branch limit, which is why it was added
 at the same time.
 
-What is deliberately not covered: the four failure branches in `BookStore` (a directory that
-cannot be written, a move that fails, a quarantine that fails). Covering them means faking a
-broken file system, which behaves differently on Windows and on the CI runners and would
-test the fake rather than the code. They are recorded in `PROJECT_RECORD.md` instead.
+What is deliberately not covered: writing into a directory that cannot be written, a rename
+that fails, and a quarantine that fails. These need a file system that refuses an operation
+this code is entitled to perform, and the only portable way to produce one is to fake it —
+which then tests the fake. The read side is different, and the review on #5 was right about
+it: `BookStoreTest` now makes a file unreadable with `chmod 000` on POSIX, so the "cannot
+read" branch is covered for real on Linux and macOS and skipped on Windows, where the
+permission model is not the same mechanism at all.
 
 ## 8. Static analysis
 
@@ -271,7 +274,7 @@ are cited below and pinned in `build.gradle.kts`.
 ```
 git clone https://github.com/LuoYunze06/reading-list-manager
 cd reading-list-manager
-./gradlew clean build          # compile, detekt, 69 tests, coverage gate, distribution
+./gradlew clean build          # compile, detekt, 70 tests, coverage gate, distribution
 ./gradlew benchmark            # the performance table above
 ```
 
