@@ -45,6 +45,20 @@ the replace can leave it half written. A file that fails to parse is moved to
 `books.json.corrupt-<millis>` rather than overwritten, because a corrupt file is still the
 user's data.
 
+## Report
+
+The written report for the assignment is `docs/REPORT.md`, exported to PDF for submission; the
+architecture figure it embeds is `docs/architecture.svg`. The report repeats the numbers on
+this page rather than citing them loosely, so if the two ever disagree, the build is the
+authority and the report is wrong.
+
+The export is a script rather than a manual step, so the PDF can be regenerated instead of
+edited by hand:
+
+```bash
+python docs/build_report.py --out report.pdf
+```
+
 ## Repository layout
 
 | Path | Purpose |
@@ -54,6 +68,7 @@ user's data.
 | `config/detekt/detekt.yml` | Static-analysis configuration; `maxIssues: 0` |
 | `BRANCHING_MODEL.md` | Branching model, pull-request rules, merge policy |
 | `PROJECT_RECORD.md` | Stage-by-stage record of decisions and their reasons |
+| `docs/REPORT.md`, `docs/architecture.svg` | The written report and its architecture figure |
 | `.github/workflows/build.yml` | CI matrix: build, analysis, tests and gate on Linux, Windows and macOS |
 | `src/main/kotlin/.../tools/Benchmark.kt` | The measurement harness behind the performance table |
 
