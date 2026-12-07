@@ -45,6 +45,14 @@ the replace can leave it half written. A file that fails to parse is moved to
 `books.json.corrupt-<millis>` rather than overwritten, because a corrupt file is still the
 user's data.
 
+## Releases
+
+`v1.0` is the submitted version. The tag points at the merge commit of the release pull
+request, and its GitHub Release carries `reading-list-manager-1.0.0.zip`, built by
+`./gradlew distZip`. The tag is pushed as a tag rather than created in the web interface so
+that the workflow runs on it: a release whose tag has never been built is a claim, not a
+release.
+
 ## Report
 
 The written report for the assignment is `docs/REPORT.md`, exported to PDF for submission; the

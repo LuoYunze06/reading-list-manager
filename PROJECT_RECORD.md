@@ -148,3 +148,20 @@ not satisfy the requirement.
   and checked for the tables and the figure; README status moved to stage 5 and links the
   report.
 - Pull request: `Document the project: report, architecture figure and README` (stage 5).
+
+## Stage 6 — release
+
+- Decision: the branch record goes in `BRANCHING_MODEL.md` as a table (branch, pull request,
+  stage, merge commit). Reason: the brief asks for at least four feature branches merged
+  through pull requests, and a merged branch is deleted by this repository's own convention;
+  without the table a reader sees one branch and has to trust the pull request list.
+- Decision: the tag is `v1.0` on the merge commit of the release pull request, not on an
+  earlier commit and not created in the web interface. Reason: the tag has to point at a
+  commit that was built, and pushing the tag through git makes the workflow run on it, so
+  "the tag builds" is something CI has checked rather than something this record asserts.
+- Decision: the release asset is `distZip` output, attached to the GitHub Release, and the
+  zip is not committed. Reason: the brief forbids build outputs in the repository; an
+  attached artefact is the same file without polluting the history.
+- Verification: `./gradlew clean build` on the branch head, the workflow run on tag `v1.0`,
+  and `git ls-remote --tags` after the push.
+- Pull request: `Record the branches and cut the v1.0 release` (stage 6).
