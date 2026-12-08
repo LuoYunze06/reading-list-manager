@@ -250,14 +250,27 @@ What I would do differently: run the build on Linux once at the start rather tha
 and set the coverage gate at the same time as the first test, so the gate is a target from
 the beginning instead of a number raised later.
 
-## 13. Use of AI assistance
+## 13. Use of AI assistance — the assistant was a tool, not the author
 
-AI assistance (a general-purpose assistant) was used to draft code, build configuration and
-documentation prose, and to troubleshoot error messages. The design decisions, the
-verification and the acceptance of each change are mine: every stage was built, tested and
-read through before it was committed, each PR carries a review comment I wrote, and I can
-answer questions about any part of the code in the demonstration. All third-party libraries
-are cited below and pinned in `build.gradle.kts`.
+This submission is my work. A general-purpose AI assistant was used the way an IDE or a
+formatter is used: I decided what to build, in what order, and what counted as done. The
+assistant produced drafts on request; nothing reached `main` without my reading the diff,
+running `./gradlew clean build` locally and accepting the result. Where a draft did not fit
+I rejected it — I refused to split already-written code into retroactive commits, and
+refused to have a second account approve my own pull requests, because either would have
+made the history dishonest.
+
+Concretely, the assistant drafted code, tests, build configuration and documentation prose
+from requirements I set, and helped interpret error messages. The sequence of stages, the
+branching model, the decision to gate coverage rather than only report it, the choice to
+leave the store's write and rename failures untested and say so, the architecture figure,
+the reading of the benchmark numbers and the toolchain reflection are mine. Every pull
+request carries a review comment I wrote, and `PROJECT_RECORD.md` records each decision as
+the stage was done, not afterwards.
+
+Drafting is not authorship. Selection, correction, verification and responsibility are
+mine, and I can explain and defend any part of the code in the demonstration. All third-party
+libraries are cited in §14 and pinned in `build.gradle.kts`.
 
 ## 14. References
 

@@ -24,7 +24,7 @@ Six feature branches, each one pull request, each merged into `main` with a merg
 | `feature/cli-persistence` | #3 | Seven subcommands, argument parser, JSON store | `e861a06` |
 | `feature/tests-ci` | #4 | Tests, coverage gate, benchmark, three-OS CI matrix | `f540b75` |
 | `feature/docs` | #5 | Report, architecture figure, PDF export | `aab0621` |
-| `feature/release` | #6 | Branching record and the `v1.0` release | this pull request |
+| `feature/release` | #6 | Branching record and the `v1.0` release | `6c3cade` |
 
 The four stages of the module brief are covered by the first four branches; #5 and #6 are
 the documentation and release work that the submission needs but that the brief does not
