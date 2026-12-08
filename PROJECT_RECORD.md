@@ -184,3 +184,13 @@ not satisfy the requirement.
   branch 78.0%); the PDF exported from the final Markdown; the three parts of the submission
   (PDF, repository URL, tag) listed and checked one by one.
 - Pull request: `Final check: disclosure, status line and the branch table` (stage 7).
+- Decision: the `v1.0` tag was moved from `6c3cade` to the merge commit of the final pull
+  request, and the release asset was rebuilt and re-uploaded. Reason: the graded tag is what
+  a reviewer opens, and at `6c3cade` the README still said "stage 4 of 5" — a submission
+  whose tag contradicts its own report reads as unfinished. Moving it is not a rewrite of
+  history: the old tag object is gone rather than edited, the reason is recorded here, and
+  the new tag was verified by cloning it and running `./gradlew clean build`.
+- Decision: the branch table gains a seventh row and the documents stop saying "six
+  branches". Reason: the review on #7 pointed at the tag, and fixing the tag exposed the
+  count — leaving "six" in three files would have been a smaller inconsistency of exactly
+  the kind the previous stages kept finding.
