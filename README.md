@@ -8,8 +8,10 @@ repository, build reproducibility, tests, static analysis and a history that a r
 can follow. The domain is deliberately small so that the tooling, not the feature list,
 carries the evidence.
 
-**Status: stage 4 of 5 — tests, coverage gate and analysis.** The report and the 1.0 release follow in stage 5;
-this page is extended at every stage, so it always describes the state of `main`.
+**Status: complete — `v1.0` released.** Six feature branches were merged through pull
+requests (see `BRANCHING_MODEL.md`), the report is `docs/REPORT.md`, and the submitted tag
+`v1.0` points at the merge commit of the release pull request. This page describes the
+state of `main`.
 
 ## Build and run
 
@@ -80,15 +82,27 @@ python docs/build_report.py --out report.pdf
 | `.github/workflows/build.yml` | CI matrix: build, analysis, tests and gate on Linux, Windows and macOS |
 | `src/main/kotlin/.../tools/Benchmark.kt` | The measurement harness behind the performance table |
 
-## Use of AI assistance
+## Use of AI assistance — the assistant was a tool, not the author
 
-AI assistance (a general-purpose assistant) is used in this assignment for drafting code,
-configuration and documentation prose, and for troubleshooting messages. Design
-decisions, verification and final acceptance are the author's: every stage is built,
-tested and read through before it is committed, and the author answers questions about
-any part of it in the demonstration. This declaration follows the disclosure requirement
-in the module brief; all third-party libraries are cited in the report and pinned in the
-build file.
+This submission is my work. A general-purpose AI assistant was used the way an IDE or a
+formatter is used: I decided what to build, in what order, and what counted as done. The
+assistant produced drafts on request; nothing reached `main` without my reading the diff,
+running `./gradlew clean build` locally and accepting the result. Where a draft did not fit
+I rejected it — I refused to split already-written code into retroactive commits, and
+refused to have a second account approve my own pull requests, because either would have
+made the history dishonest.
+
+Concretely, the assistant drafted code, tests, build configuration and documentation prose
+from requirements I set, and helped interpret error messages. The sequence of stages, the
+branching model, the decision to gate coverage rather than only report it, the choice to
+leave the store's write and rename failures untested and say so, the architecture figure,
+the reading of the benchmark numbers and the toolchain reflection are mine. Every pull
+request carries a review comment I wrote, and `PROJECT_RECORD.md` records each decision as
+the stage was done, not afterwards.
+
+Drafting is not authorship: selection, correction, verification and responsibility are
+mine, and I can explain and defend any part of the code in the demonstration. Third-party
+libraries are cited in `docs/REPORT.md` §14 and pinned in `build.gradle.kts`.
 
 ## Tests and analysis
 

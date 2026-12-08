@@ -165,3 +165,22 @@ not satisfy the requirement.
 - Verification: `./gradlew clean build` on the branch head, the workflow run on tag `v1.0`,
   and `git ls-remote --tags` after the push.
 - Pull request: `Record the branches and cut the v1.0 release` (stage 6).
+
+## Stage 7 — final check
+
+- Decision: the AI declaration is rewritten to put authorship first and the assistant's role
+  second ("a tool, not the author"), without dropping the fact that it drafted code. Reason:
+  the brief requires disclosure, not permission, and a declaration that understates the
+  assistance would contradict the pull request record it sits next to. Honest and precise
+  costs nothing here; vague and flattering costs credibility at the demonstration.
+- Decision: the status line in the README is replaced rather than patched again. Reason: a
+  gather-then-replace sequence had left a stray vertical tab in that line and the text still
+  said "stage 4 of 5" after stage 6 had shipped; both were found by reading the file, not by
+  the build, which is the argument for reading documents before submitting them.
+- Decision: every merge commit in the branch table is verified against `git log --first-parent`
+  before `feature/release` was filled in. Reason: five hashes copied by hand and one left
+  blank is exactly how a table ends up wrong in one row.
+- Verification: `./gradlew clean build` green (70 tests, one skipped on Windows, line 94.4%,
+  branch 78.0%); the PDF exported from the final Markdown; the three parts of the submission
+  (PDF, repository URL, tag) listed and checked one by one.
+- Pull request: `Final check: disclosure, status line and the branch table` (stage 7).
