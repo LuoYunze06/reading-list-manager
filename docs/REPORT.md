@@ -219,6 +219,7 @@ deleted after the merge.
 | #4 | Tests, gate, CI | the 0.85 limit passes with room to spare, so it ratifies rather than catches → rationale recorded here |
 | #5 | Documentation | this report, the diagram and the README's final state |
 | #6 | Release | the branch record and the `v1.0` tag with its distribution zip |
+| #7 | Final check | the tag still pointed at the commit before it, so the README at the tag described an older state → the tag was moved and re-verified from a clean clone |
 
 Each comment is a question about a real decision, and each was answered in the code or in the
 record; that is the part of the history worth reading.

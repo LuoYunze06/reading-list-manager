@@ -8,7 +8,7 @@ repository, build reproducibility, tests, static analysis and a history that a r
 can follow. The domain is deliberately small so that the tooling, not the feature list,
 carries the evidence.
 
-**Status: complete — `v1.0` released.** Six feature branches were merged through pull
+**Status: complete — `v1.0` released.** Seven feature branches were merged through pull
 requests (see `BRANCHING_MODEL.md`), the report is `docs/REPORT.md`, and the submitted tag
 `v1.0` points at the merge commit of the release pull request. This page describes the
 state of `main`.

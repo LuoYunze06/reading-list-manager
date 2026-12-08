@@ -15,7 +15,7 @@ undocumented and will not be assessed.
 
 ## Branches used
 
-Six feature branches, each one pull request, each merged into `main` with a merge commit:
+Seven feature branches, each one pull request, each merged into `main` with a merge commit:
 
 | Branch | PR | Stage | Merge commit |
 |---|---|---|---|
@@ -25,10 +25,21 @@ Six feature branches, each one pull request, each merged into `main` with a merg
 | `feature/tests-ci` | #4 | Tests, coverage gate, benchmark, three-OS CI matrix | `f540b75` |
 | `feature/docs` | #5 | Report, architecture figure, PDF export | `aab0621` |
 | `feature/release` | #6 | Branching record and the `v1.0` release | `6c3cade` |
+| `feature/final-check` | #7 | Final check: the disclosure, the status line, the table | `bccbcd2` |
 
 The four stages of the module brief are covered by the first four branches; #5 and #6 are
 the documentation and release work that the submission needs but that the brief does not
 name as a stage.
+
+A table cannot name the commit that writes it, so #7 is the last row it can hold: the
+shaping pull request that followed it moved the `v1.0` tag onto its own merge commit and
+re-exported the release asset, which is why `git rev-parse v1.0` is the authoritative
+answer for what was submitted and this table is the narration of how it got there.
+
+The tag was moved for one reason: at `6c3cade` the README still described stage 4, so
+anyone reading the graded tag saw a project that looked unfinished next to a report that
+said it was done. Re-cutting the tag needed the release rebuilt and the clone re-tested,
+which was done from a clean clone of `v1.0` rather than from this working copy.
 
 ## Pull requests
 
